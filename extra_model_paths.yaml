@@ -1,0 +1,26 @@
+# Models are served from the DEDICATED MiniMax network volume `MINIMAX-H3` (EU-RO-1, 60 GB),
+# mounted at /runpod-volume on RunPod serverless. Never `9gof82m00o` — the WAN 2.2 production
+# volume has ~38-42 GB free against the 41.3 GB this route needs, and RunPod volumes never
+# shrink. Nothing here is baked into the image.
+#
+# Unlike the WAN volume (a full self-contained runpod-slim ComfyUI install, hence the deep
+# base_path), this volume is created empty and holds ONLY the four model folders below, written
+# straight to its root by the Phase-2 disposable pod. Keys match the folder names ComfyUI
+# registers.
+#
+# The canonical graph needs exactly these five files (~41.3 GB):
+#   diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors  20.97 GB  UNETLoader
+#   text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors         15.69 GB  CLIPLoader type=minimax
+#   vae/minimax_h3_video_vae_int8_convrot.safetensors                   3.20 GB  VAELoader (video)
+#   vae/minimax_h3_audio_vae_fp32.safetensors                           0.61 GB  VAELoader (audio)
+#   loras/minimax_h3_turbo_v4_step600_ema.safetensors                   0.80 GB  LoraLoaderModelOnly @0.88
+#
+# NOTE the video VAE is the **int8 Kijai** file (Kijai/MiniMax-H3-experimental), NOT Comfy-Org's
+# `minimax_h3_video_vae_fp16` (5.21 GB) — Comfy-Org ships no int8 video VAE at all. The turbo
+# LoRA comes from larryvrh/MiniMax-H3-Turbo-Lora. Those two are the ones people get wrong.
+minimax_volume:
+  base_path: /runpod-volume/
+  diffusion_models: diffusion_models
+  text_encoders: text_encoders
+  vae: vae
+  loras: loras
